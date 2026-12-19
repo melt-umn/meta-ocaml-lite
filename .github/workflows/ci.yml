@@ -1,0 +1,32 @@
+# This project's CI, in place of the Jenkinsfile. Silver's projects.yml does
+# the work: it builds and tests this project with Silver's jars from the branch
+# with the same name as this one, else develop's, skipping it if it already
+# passed with the same inputs. Silver's CI builds it against each new Silver
+# too.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Ignore the cache, and rerun the build and tests.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  project:
+    # Pull requests from branches in this repo already build on push, so only
+    # forks' pull requests build here.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    # TODO: @develop, once Silver's CI is merged.
+    uses: melt-umn/silver/.github/workflows/projects.yml@remexre/github-actions
+    with:
+      rebuild: ${{ inputs.rebuild == true }}
